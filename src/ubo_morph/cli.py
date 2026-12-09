@@ -9,6 +9,7 @@ from dataclasses import dataclass, fields
 from itertools import product
 from pathlib import Path
 from typing import get_args
+
 import cv2
 import numpy as np
 from tqdm import tqdm
@@ -27,7 +28,6 @@ from ubo_morph.morphing import (
 )
 from ubo_morph.utils import ensure_bgr_uint8, round_away
 from ubo_morph.visualization import annotate_landmark_mesh
-
 
 _IMAGE1_HEADERS = {"image1", "image_1", "imagea"}
 _IMAGE2_HEADERS = {"image2", "image_2", "imageb"}
@@ -305,9 +305,7 @@ def _cli_factor_pairs(
     if factor is not None and (
         warping_factors is not None or blending_factors is not None
     ):
-        raise CliError(
-            "--factor cannot be combined with --warping-factor or --blending-factor"
-        )
+        raise CliError("--factor cannot be combined with --warping-factor or --blending-factor")
     if factor is not None:
         return tuple((value, value) for value in dict.fromkeys(factor))
     warping = tuple(dict.fromkeys(warping_factors or (0.5,)))
@@ -350,9 +348,7 @@ def _read_pairs_csv(path: Path) -> tuple[list[PairSpec], bool]:
     has_header = any(name in _KNOWN_HEADERS for name in header)
     if not has_header:
         if column_count not in (2, 3):
-            raise CliError(
-                "headerless CSV files must have two image columns and an optional output column"
-            )
+            raise CliError("headerless CSV files must have two image columns and an optional output column")
         pairs = []
         for _, row in rows:
             if not row[0] or not row[1]:
@@ -389,13 +385,9 @@ def _read_pairs_csv(path: Path) -> tuple[list[PairSpec], bool]:
     has_warping_factor = "warping_factor" in header
     has_blending_factor = "blending_factor" in header
     if has_linked_factor and (has_warping_factor or has_blending_factor):
-        raise CliError(
-            "CSV factor cannot be combined with warping_factor or blending_factor"
-        )
+        raise CliError("CSV factor cannot be combined with warping_factor or blending_factor")
     if has_warping_factor != has_blending_factor:
-        raise CliError(
-            "CSV must contain both warping_factor and blending_factor columns"
-        )
+        raise CliError("CSV must contain both warping_factor and blending_factor columns")
 
     output_columns = [name for name in header if name in _OUTPUT_HEADERS]
     if len(output_columns) > 1:
@@ -676,23 +668,17 @@ def _save_intermediate_result(output_path: Path, result: MorphResult) -> None:
         mesh_point_field = _INTERMEDIATE_MESH_POINT_FIELDS.get(field_name)
         landmark_field = _INTERMEDIATE_LANDMARK_FIELDS.get(field_name)
         if mesh_point_field is None or landmark_field is None:
-            raise ValueError(
-                f'No annotation geometry mapping exists for intermediate "{field_name}".'
-            )
+            raise ValueError(f'No annotation geometry mapping exists for intermediate "{field_name}".')
         mesh_points = getattr(result, mesh_point_field)
         if not isinstance(mesh_points, np.ndarray):
-            raise ValueError(
-                f'Morph result does not contain mesh points "{mesh_point_field}".'
-            )
+            raise TypeError(f'Morph result does not contain mesh points "{mesh_point_field}".')
         landmarks = getattr(result, landmark_field)
         if isinstance(landmarks, Landmarks):
             landmark_points = landmarks.points
         elif isinstance(landmarks, np.ndarray):
             landmark_points = landmarks
         else:
-            raise ValueError(
-                f'Morph result does not contain landmark points "{landmark_field}".'
-            )
+            raise TypeError(f'Morph result does not contain landmark points "{landmark_field}".')
         annotated = annotate_landmark_mesh(
             image,
             mesh_points,

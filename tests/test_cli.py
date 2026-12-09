@@ -10,7 +10,6 @@ import numpy as np
 import pytest
 
 from ubo_morph import Landmarks, MorphResult
-from ubo_morph.morphing import BackendName
 from ubo_morph.cli import (
     CliError,
     PairSpec,
@@ -21,6 +20,7 @@ from ubo_morph.cli import (
     build_parser,
     main,
 )
+from ubo_morph.morphing import BackendName
 
 
 class TestCliConfiguration:

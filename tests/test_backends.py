@@ -45,10 +45,9 @@ class TestBackendContract:
         assert blend_parameters["foreground_alpha"].default is None
 
     def test_concrete_backends_are_exported_only_by_their_subpackages(self) -> None:
-        import ubo_morph.morphing as morphing
-        from ubo_morph.morphing.cpu import CPUBackend
-
+        from ubo_morph import morphing
         from ubo_morph.morphing import Backend
+        from ubo_morph.morphing.cpu import CPUBackend
 
         assert CPUBackend.name == "cpu"
         assert issubclass(CPUBackend, Backend)
@@ -71,7 +70,7 @@ class TestBackendContract:
 
     def test_legacy_low_level_functions_are_not_public(self) -> None:
         import ubo_morph
-        import ubo_morph.morphing as morphing
+        from ubo_morph import morphing
 
         legacy_names = {
             "align_face_images",

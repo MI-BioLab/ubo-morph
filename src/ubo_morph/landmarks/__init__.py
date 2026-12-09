@@ -6,8 +6,9 @@ from typing import ClassVar
 
 import cv2
 import numpy as np
+from typing_extensions import Self
 
-from ubo_morph.utils import ensure_bgr_uint8, as_point
+from ubo_morph.utils import as_point, ensure_bgr_uint8
 
 
 @dataclass(slots=True)
@@ -93,15 +94,15 @@ class LandmarkExtractor(ABC):
     def close(self) -> None:
         pass
 
-    def __enter__(self) -> LandmarkExtractor:
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, exc_type: object, exc_value: object, traceback: object) -> None:
         self.close()
 
 
-from ubo_morph.landmarks.dlib import DlibLandmarkExtractor  # noqa: E402
-from ubo_morph.landmarks.mediapipe import MediaPipeLandmarkExtractor  # noqa: E402
+from ubo_morph.landmarks.dlib import DlibLandmarkExtractor
+from ubo_morph.landmarks.mediapipe import MediaPipeLandmarkExtractor
 
 __all__ = [
     "DlibLandmarkExtractor",
