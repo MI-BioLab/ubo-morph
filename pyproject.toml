@@ -9,7 +9,7 @@ readme = "README.md"
 authors = [
     { name = "ndido98", email = "ndido98@gmail.com" }
 ]
-requires-python = ">=3.10,<3.15"
+requires-python = ">=3.10,<3.16"
 dynamic = ["classifiers"]
 dependencies = [
     "numpy>=2.0.0,<2.5.0",
