@@ -16,8 +16,9 @@ concurrency:
 jobs:
   conventional-commits:
     name: Check Conventional Commits
-    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    outputs:
+      versions: ${{ steps.matrix.outputs.versions }}
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -38,7 +39,24 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked --group dev
 
+      - name: Read supported Python versions
+        id: matrix
+        shell: bash
+        run: |
+          uv run --no-sync python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          from importlib.metadata import metadata
+
+          prefix = "Programming Language :: Python :: "
+          classifiers = metadata("ubo-morph").get_all("Classifier", [])
+          versions = [c.removeprefix(prefix) for c in classifiers if c.startswith(prefix + "3.")]
+          if not versions:
+              raise SystemExit("Package metadata lists no supported Python minors")
+          print("versions=" + json.dumps(versions))
+          PY
+
       - name: Check commit messages
+        if: github.event_name == 'pull_request'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -47,15 +65,13 @@ jobs:
   test:
     name: Test (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
+    needs: conventional-commits
+    env:
+      UV_PYTHON: ${{ matrix.python-version }}
     strategy:
       fail-fast: false
       matrix:
-        python-version:
-          - "3.10"
-          - "3.11"
-          - "3.12"
-          - "3.13"
-          - "3.14"
+        python-version: ${{ fromJSON(needs.conventional-commits.outputs.versions) }}
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -83,3 +99,14 @@ jobs:
 
       - name: Run tests
         run: uv run --no-sync pytest
+
+  python-tests:
+    name: Python compatibility
+    needs: test
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require a successful test matrix
+        env:
+          TEST_RESULT: ${{ needs.test.result }}
+        run: test "$TEST_RESULT" = success

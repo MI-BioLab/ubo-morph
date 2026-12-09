@@ -226,4 +226,4 @@ dependency management.
    semantic-release. You can use `uv run cz commit` for a guided commit message.
 
 5. Open a pull request. CI runs linting, type checking, and the test suite across
-   Python 3.10–3.14.
+   every Python version declared by the package's `requires-python` range.

@@ -4,7 +4,12 @@
     "config:recommended",
     "helpers:pinGitHubActionDigests"
   ],
-  "dependencyDashboard": true,
+  "automerge": true,
+  "platformAutomerge": false,
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "addLabels": ["security"]
+  },
   "minimumReleaseAge": "7 days",
   "minimumReleaseAgeBehaviour": "timestamp-required",
   "internalChecksFilter": "strict",
@@ -20,7 +25,12 @@
       "matchDepTypes": [
         "requires-python"
       ],
-      "enabled": false
+      "description": "Extend project support 14 days after each stable Python 3.x.0 release.",
+      "enabled": true,
+      "rangeStrategy": "widen",
+      "allowedVersions": "/^3\\.\\d+\\.0$/",
+      "minimumReleaseAge": "14 days",
+      "semanticCommitType": "feat"
     },
     {
       "matchManagers": [
