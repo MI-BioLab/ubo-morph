@@ -1,6 +1,6 @@
 [project]
 name = "ubo-morph"
-version = "1.0.0"
+version = "1.1.0"
 description = """
 The official Python implementation of the face morphing algorithm described in
 \"Decoupling texture blending and shape warping in face morphing\" by Ferrara et al.
