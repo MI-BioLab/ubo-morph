@@ -203,9 +203,8 @@ class TestBackendPipeline:
         with patch(
             "ubo_morph.morphing.core.get_backend",
             side_effect=fail_backend,
-        ):
-            with pytest.raises(RuntimeError, match="stop"):
-                morph_images(self.image1, self.image2, extractor, backend="cpu")
+        ), pytest.raises(RuntimeError, match="stop"):
+            morph_images(self.image1, self.image2, extractor, backend="cpu")
 
         assert events == ["backend"]
         extractor.extract.assert_not_called()
@@ -276,15 +275,14 @@ class TestBackendPipeline:
             patch(
                 "ubo_morph.morphing.core.ensure_bgr_uint8",
                 side_effect=lambda image: events.append("normalize") or image,
-            ),
+            ),pytest.raises(RuntimeError, match="stop")
         ):
-            with pytest.raises(RuntimeError, match="stop"):
-                morph_with_landmarks(
-                    self.image1,
-                    self.image2,
-                    self.landmarks1,
-                    self.landmarks2,
-                    backend="cpu",
-                )
+            morph_with_landmarks(
+                self.image1,
+                self.image2,
+                self.landmarks1,
+                self.landmarks2,
+                backend="cpu",
+            )
 
         assert events == ["backend"]

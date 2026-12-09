@@ -3,9 +3,9 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import ClassVar
 
-import cv2
 import cupy as cp
 import cupyx.scipy.ndimage as cpnd
+import cv2
 import numpy as np
 
 from ubo_morph.morphing.backend import Backend, BackendName

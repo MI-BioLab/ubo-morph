@@ -7,7 +7,6 @@ from typing import Any, ClassVar, Generic, Literal, TypeVar
 
 import numpy as np
 
-
 BackendName = Literal["cpu", "cupy"]
 ArrayT = TypeVar("ArrayT")
 

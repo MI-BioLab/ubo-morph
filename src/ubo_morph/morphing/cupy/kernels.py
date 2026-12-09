@@ -3,7 +3,6 @@ from __future__ import annotations
 from functools import cache
 from importlib.resources import files
 
-
 KERNEL_NAMES = (
     "affine_warp_uint8",
     "area_resize_uint8",

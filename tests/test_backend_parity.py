@@ -9,7 +9,6 @@ import pytest
 
 from ubo_morph.morphing.cpu import CPUBackend
 
-
 cupy: Any = None
 CuPyBackendType: Any = None
 with warnings.catch_warnings():
